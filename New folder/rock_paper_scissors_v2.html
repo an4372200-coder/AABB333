@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حجرة ورقة مقص - لعبة متكاملة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            width: 90%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #e94560, #ff6b6b, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        /* ===== MENU SCREEN ===== */
+        .menu-screen {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .menu-title {
+            font-size: 2rem;
+            margin-bottom: 40px;
+            color: #feca57;
+        }
+
+        .mode-cards {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .mode-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            padding: 40px 30px;
+            width: 280px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-10px);
+            border-color: #e94560;
+            box-shadow: 0 20px 40px rgba(233, 69, 96, 0.3);
+            background: rgba(233, 69, 96, 0.1);
+        }
+
+        .mode-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(233, 69, 96, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .mode-card:hover::before {
+            opacity: 1;
+        }
+
+        .mode-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .mode-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .mode-desc {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.6;
+        }
+
+        /* ===== CODE SCREEN ===== */
+        .code-screen {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .code-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #4ecdc4;
+        }
+
+        .code-desc {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .code-inputs {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            direction: ltr;
+        }
+
+        .code-input {
+            width: 60px;
+            height: 70px;
+            font-size: 2rem;
+            text-align: center;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 15px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .code-input:focus {
+            border-color: #e94560;
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.3);
+            transform: scale(1.1);
+        }
+
+        .code-input.filled {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.1);
+        }
+
+        .code-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .generated-code {
+            background: rgba(46, 204, 113, 0.2);
+            border: 2px solid #2ecc71;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 2rem;
+            letter-spacing: 10px;
+            color: #2ecc71;
+            font-family: monospace;
+            display: none;
+        }
+
+        .waiting-msg {
+            color: #feca57;
+            font-size: 1.1rem;
+            margin: 15px 0;
+            display: none;
+        }
+
+        /* ===== GAME SCREEN ===== */
+        .game-screen {
+            display: none;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+
+        .mode-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+        }
+
+        .mode-badge.ai {
+            background: rgba(233, 69, 96, 0.3);
+            color: #ff6b6b;
+            border: 1px solid rgba(233, 69, 96, 0.5);
+        }
+
+        .mode-badge.multi {
+            background: rgba(78, 205, 196, 0.3);
+            color: #4ecdc4;
+            border: 1px solid rgba(78, 205, 196, 0.5);
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .player-score {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 20px 30px;
+            text-align: center;
+            min-width: 180px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .player-score.active {
+            border-color: #e94560;
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.3);
+            transform: scale(1.05);
+        }
+
+        .player-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .player1-name { color: #4ecdc4; }
+        .player2-name { color: #ff6b6b; }
+        .ai-name { color: #e94560; }
+
+        .score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #feca57;
+        }
+
+        .vs {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .game-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            min-height: 200px;
+        }
+
+        .player-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .choice-display {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .choice-display.revealed {
+            animation: reveal 0.5s ease;
+        }
+
+        @keyframes reveal {
+            0% { transform: scale(0) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+
+        .choice-display.winner {
+            border-color: #2ecc71;
+            box-shadow: 0 0 30px rgba(46, 204, 113, 0.5);
+            animation: winnerPulse 1s ease infinite;
+        }
+
+        .choice-display.loser {
+            border-color: #e74c3c;
+            opacity: 0.6;
+        }
+
+        @keyframes winnerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .choices {
+            display: flex;
+            gap: 12px;
+        }
+
+        .choice-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-5px);
+            border-color: #e94560;
+            box-shadow: 0 10px 20px rgba(233, 69, 96, 0.3);
+            background: rgba(233, 69, 96, 0.2);
+        }
+
+        .choice-btn.selected {
+            background: #e94560;
+            border-color: #e94560;
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+        }
+
+        .choice-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .center-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            min-width: 200px;
+        }
+
+        .result-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-text.win { color: #2ecc71; }
+        .result-text.lose { color: #e74c3c; }
+        .result-text.draw { color: #feca57; }
+
+        .round-info {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+        }
+
+        .action-btn {
+            padding: 12px 40px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-family: inherit;
+        }
+
+        .reveal-btn {
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            color: white;
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+        }
+
+        .reveal-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(233, 69, 96, 0.6);
+        }
+
+        .reveal-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .reset-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+
+        .buttons-area {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .status {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+            min-height: 25px;
+        }
+
+        .hidden-choice {
+            font-size: 2.5rem;
+            opacity: 0.3;
+        }
+
+        .ai-thinking {
+            animation: thinking 1s ease infinite;
+        }
+
+        @keyframes thinking {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Confetti */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 20px;
+                width: 95%;
+            }
+
+            .title {
+                font-size: 1.8rem;
+            }
+
+            .mode-card {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .game-area {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .choice-display {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5rem;
+            }
+
+            .choice-btn {
+                width: 55px;
+                height: 55px;
+                font-size: 1.5rem;
+            }
+
+            .score-board {
+                flex-direction: row;
+                gap: 10px;
+            }
+
+            .player-score {
+                padding: 15px 20px;
+                min-width: auto;
+                flex: 1;
+            }
+
+            .score {
+                font-size: 2rem;
+            }
+
+            .vs {
+                font-size: 1.2rem;
+            }
+
+            .code-input {
+                width: 50px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: particleFloat 15s infinite;
+        }
+
+        @keyframes particleFloat {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .error-msg {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        .success-msg {
+            color: #2ecc71;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    <div class="confetti-container" id="confetti"></div>
+
+    <div class="game-container">
+        <h1 class="title">✊ حجرة ورقة مقص ✌️</h1>
+        <p class="subtitle">لعبة متكاملة - وهمي أو ثنائي</p>
+
+        <!-- ===== MENU SCREEN ===== -->
+        <div class="menu-screen" id="menuScreen">
+            <div class="mode-cards">
+                <div class="mode-card" onclick="selectMode('ai')">
+                    <span class="mode-icon">🤖</span>
+                    <div class="mode-name">لاعب وهمي</div>
+                    <div class="mode-desc">
+                        العب ضد الكمبيوتر<br>
+                        تحدي ذكاء اصطناعي<br>
+                        🎯 جرب حظك!
+                    </div>
+                </div>
+
+                <div class="mode-card" onclick="selectMode('multi')">
+                    <span class="mode-icon">👥</span>
+                    <div class="mode-name">لاعبين حقيقيين</div>
+                    <div class="mode-desc">
+                        العب مع صديقك<br>
+                        أدخل نفس الكود من 5 أرقام<br>
+                        🎮 على نفس الجهاز!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CODE SCREEN ===== -->
+        <div class="code-screen" id="codeScreen">
+            <button class="back-btn" onclick="backToMenu()">← رجوع للقائمة</button>
+            <h2 class="code-title">🔗 ربط اللاعبين</h2>
+            <p class="code-desc">
+                اختر أحد الخيارين:<br>
+                <strong>إنشاء كود جديد</strong> أو <strong>إدخال كود موجود</strong>
+            </p>
+
+            <div class="generated-code" id="generatedCode"></div>
+            <div class="waiting-msg" id="waitingMsg">⏳ في انتظار اللاعب الثاني...</div>
+
+            <div class="code-inputs" id="codeInputs">
+                <input type="text" class="code-input" maxlength="1" data-index="0" oninput="handleCodeInput(this, 0)" onkeydown="handleKeydown(event, 0)">
+                <input type="text" class="code-input" maxlength="1" data-index="1" oninput="handleCodeInput(this, 1)" onkeydown="handleKeydown(event, 1)">
+                <input type="text" class="code-input" maxlength="1" data-index="2" oninput="handleCodeInput(this, 2)" onkeydown="handleKeydown(event, 2)">
+                <input type="text" class="code-input" maxlength="1" data-index="3" oninput="handleCodeInput(this, 3)" onkeydown="handleKeydown(event, 3)">
+                <input type="text" class="code-input" maxlength="1" data-index="4" oninput="handleCodeInput(this, 4)" onkeydown="handleKeydown(event, 4)">
+            </div>
+
+            <div class="error-msg" id="codeError"></div>
+
+            <div class="code-actions">
+                <button class="action-btn reveal-btn" onclick="generateCode()">🆕 إنشاء كود جديد</button>
+                <button class="action-btn reset-btn" onclick="joinWithCode()">🔗 دخول بالكود</button>
+            </div>
+        </div>
+
+        <!-- ===== GAME SCREEN ===== -->
+        <div class="game-screen" id="gameScreen">
+            <button class="back-btn" onclick="backToMenu()">← رجوع للقائمة</button>
+            <div style="text-align: center;">
+                <span class="mode-badge" id="modeBadge"></span>
+            </div>
+
+            <div class="score-board">
+                <div class="player-score" id="score1">
+                    <div class="player-name player1-name" id="name1">👤 أنت</div>
+                    <div class="score" id="scoreValue1">0</div>
+                </div>
+                <div class="vs">VS</div>
+                <div class="player-score" id="score2">
+                    <div class="player-name" id="name2">🤖 الكمبيوتر</div>
+                    <div class="score" id="scoreValue2">0</div>
+                </div>
+            </div>
+
+            <div class="status" id="status">اختر حجرتك أو ورقتك أو مقصك!</div>
+
+            <div class="game-area">
+                <div class="player-section">
+                    <div class="choice-display" id="display1">
+                        <span class="hidden-choice">❓</span>
+                    </div>
+                    <div class="choices" id="choices1">
+                        <button class="choice-btn" onclick="selectChoice('rock')" title="حجرة">✊</button>
+                        <button class="choice-btn" onclick="selectChoice('paper')" title="ورقة">✋</button>
+                        <button class="choice-btn" onclick="selectChoice('scissors')" title="مقص">✌️</button>
+                    </div>
+                </div>
+
+                <div class="center-area">
+                    <div class="round-info">الجولة <span id="round">1</span></div>
+                    <div class="result-text" id="result"></div>
+                </div>
+
+                <div class="player-section">
+                    <div class="choice-display" id="display2">
+                        <span class="hidden-choice" id="aiChoice">❓</span>
+                    </div>
+                    <div class="choices" id="choices2">
+                        <button class="choice-btn" disabled title="حجرة">✊</button>
+                        <button class="choice-btn" disabled title="ورقة">✋</button>
+                        <button class="choice-btn" disabled title="مقص">✌️</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="buttons-area">
+                <button class="action-btn reveal-btn" id="revealBtn" onclick="revealResult()" disabled>🔍 كشف النتيجة</button>
+                <button class="action-btn reset-btn" onclick="resetRound()">🔄 جولة جديدة</button>
+                <button class="action-btn reset-btn" onclick="resetAll()">🗑️ إعادة تعيين</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== STATE =====
+        let gameMode = null; // 'ai' or 'multi'
+        let player1Choice = null;
+        let player2Choice = null;
+        let player1Score = 0;
+        let player2Score = 0;
+        let round = 1;
+        let gameRevealed = false;
+        let currentCode = null;
+        let isHost = false;
+        let playerNumber = 1; // 1 or 2 for multi mode
+
+        const emojis = {
+            rock: '✊',
+            paper: '✋',
+            scissors: '✌️'
+        };
+
+        const names = {
+            rock: 'حجرة',
+            paper: 'ورقة',
+            scissors: 'مقص'
+        };
+
+        // Simulated "room" storage (in-memory for same-device demo)
+        const rooms = {};
+
+        // ===== NAVIGATION =====
+        function showScreen(screenId) {
+            document.querySelectorAll('.menu-screen, .code-screen, .game-screen').forEach(s => {
+                s.style.display = 'none';
+            });
+            document.getElementById(screenId).style.display = 'block';
+        }
+
+        function selectMode(mode) {
+            gameMode = mode;
+            if (mode === 'ai') {
+                setupAIGame();
+                showScreen('gameScreen');
+            } else {
+                showScreen('codeScreen');
+                resetCodeInputs();
+            }
+        }
+
+        function backToMenu() {
+            resetAll();
+            showScreen('menuScreen');
+        }
+
+        // ===== CODE SYSTEM =====
+        function generateCode() {
+            currentCode = Math.floor(10000 + Math.random() * 90000).toString();
+            isHost = true;
+            playerNumber = 1;
+
+            // Store room
+            rooms[currentCode] = {
+                player1: true,
+                player2: false,
+                p1Choice: null,
+                p2Choice: null,
+                round: 1
+            };
+
+            const codeDisplay = document.getElementById('generatedCode');
+            codeDisplay.textContent = currentCode;
+            codeDisplay.style.display = 'block';
+
+            document.getElementById('waitingMsg').style.display = 'block';
+            document.getElementById('codeError').textContent = '';
+
+            // For demo: simulate second player joining after 3 seconds
+            setTimeout(() => {
+                if (rooms[currentCode] && !rooms[currentCode].player2) {
+                    document.getElementById('waitingMsg').innerHTML = 
+                        '<span style="color: #e74c3c;">⚠️ في انتظار اللاعب الثاني... (جرب نفس الكود في نافذة أخرى)</span>';
+                }
+            }, 3000);
+        }
+
+        function getCodeFromInputs() {
+            const inputs = document.querySelectorAll('.code-input');
+            let code = '';
+            inputs.forEach(input => {
+                code += input.value;
+            });
+            return code;
+        }
+
+        function joinWithCode() {
+            const code = getCodeFromInputs();
+            const errorDiv = document.getElementById('codeError');
+
+            if (code.length !== 5 || !/^\d{5}$/.test(code)) {
+                errorDiv.textContent = '❌ الرجاء إدخال كود مكون من 5 أرقام';
+                return;
+            }
+
+            // Check if room exists
+            if (!rooms[code]) {
+                // Create room if not exists (for testing - second player creates it)
+                rooms[code] = {
+                    player1: true,
+                    player2: true,
+                    p1Choice: null,
+                    p2Choice: null,
+                    round: 1
+                };
+            }
+
+            const room = rooms[code];
+
+            if (!room.player1) {
+                errorDiv.textContent = '❌ الغرفة غير موجودة';
+                return;
+            }
+
+            if (room.player2) {
+                errorDiv.textContent = '❌ الغرفة ممتلئة (لاعبان موجودان بالفعل)';
+                return;
+            }
+
+            room.player2 = true;
+            currentCode = code;
+            isHost = false;
+            playerNumber = 2;
+
+            errorDiv.textContent = '';
+            setupMultiGame();
+            showScreen('gameScreen');
+        }
+
+        function handleCodeInput(input, index) {
+            input.value = input.value.replace(/[^0-9]/g, '').slice(0, 1);
+
+            if (input.value) {
+                input.classList.add('filled');
+                if (index < 4) {
+                    document.querySelectorAll('.code-input')[index + 1].focus();
+                }
+            } else {
+                input.classList.remove('filled');
+            }
+
+            document.getElementById('codeError').textContent = '';
+        }
+
+        function handleKeydown(event, index) {
+            if (event.key === 'Backspace' && !event.target.value && index > 0) {
+                document.querySelectorAll('.code-input')[index - 1].focus();
+            }
+        }
+
+        function resetCodeInputs() {
+            document.querySelectorAll('.code-input').forEach(input => {
+                input.value = '';
+                input.classList.remove('filled');
+            });
+            document.getElementById('generatedCode').style.display = 'none';
+            document.getElementById('waitingMsg').style.display = 'none';
+            document.getElementById('codeError').textContent = '';
+            document.querySelectorAll('.code-input')[0].focus();
+        }
+
+        // ===== GAME SETUP =====
+        function setupAIGame() {
+            document.getElementById('modeBadge').textContent = '🤖 وضع اللاعب الوهمي';
+            document.getElementById('modeBadge').className = 'mode-badge ai';
+            document.getElementById('name1').textContent = '👤 أنت';
+            document.getElementById('name1').className = 'player-name player1-name';
+            document.getElementById('name2').textContent = '🤖 الكمبيوتر';
+            document.getElementById('name2').className = 'player-name ai-name';
+            document.getElementById('status').textContent = 'اختر حجرتك أو ورقتك أو مقصك!';
+            document.getElementById('aiChoice').textContent = '🤖';
+        }
+
+        function setupMultiGame() {
+            document.getElementById('modeBadge').textContent = '👥 وضع لاعبين (كود: ' + currentCode + ')';
+            document.getElementById('modeBadge').className = 'mode-badge multi';
+
+            if (playerNumber === 1) {
+                document.getElementById('name1').textContent = '👤 أنت (مضيف)';
+                document.getElementById('name2').textContent = '👤 اللاعب 2';
+            } else {
+                document.getElementById('name1').textContent = '👤 اللاعب 1';
+                document.getElementById('name2').textContent = '👤 أنت (ضيف)';
+            }
+
+            document.getElementById('name1').className = 'player-name player1-name';
+            document.getElementById('name2').className = 'player-name player2-name';
+            document.getElementById('status').textContent = 'اختر خيارك بسرية!';
+            document.getElementById('aiChoice').textContent = '❓';
+        }
+
+        // ===== GAME LOGIC =====
+        function selectChoice(choice) {
+            if (gameRevealed) return;
+
+            if (gameMode === 'ai') {
+                player1Choice = choice;
+                updateButtons(choice);
+
+                // AI makes choice
+                const aiChoice = getAIChoice();
+                player2Choice = aiChoice;
+
+                document.getElementById('status').innerHTML = 
+                    '<span style="color: #feca57;">🤖 الكمبيوتر اختار! اضغط "كشف النتيجة"</span>';
+                document.getElementById('revealBtn').disabled = false;
+
+                // Show AI thinking
+                document.getElementById('aiChoice').textContent = '🤔';
+                document.getElementById('aiChoice').classList.add('ai-thinking');
+
+            } else {
+                // Multiplayer mode
+                const room = rooms[currentCode];
+                if (!room) return;
+
+                if (playerNumber === 1) {
+                    room.p1Choice = choice;
+                    player1Choice = choice;
+                } else {
+                    room.p2Choice = choice;
+                    player1Choice = choice; // From current player perspective
+                }
+
+                updateButtons(choice);
+
+                // Check if both chose
+                if (room.p1Choice && room.p2Choice) {
+                    player1Choice = room.p1Choice;
+                    player2Choice = room.p2Choice;
+                    document.getElementById('status').innerHTML = 
+                        '<span style="color: #feca57;">🎉 كلاهما اختار! اضغط "كشف النتيجة"</span>';
+                    document.getElementById('revealBtn').disabled = false;
+                } else {
+                    document.getElementById('status').innerHTML = 
+                        '<span style="color: #4ecdc4;">✅ اخترت! في انتظار اللاعب الآخر...</span>';
+                }
+            }
+        }
+
+        function getAIChoice() {
+            const choices = ['rock', 'paper', 'scissors'];
+
+            // Simple AI: if player has a pattern, try to counter it
+            // For now, random with slight bias
+            const rand = Math.random();
+            if (rand < 0.33) return 'rock';
+            if (rand < 0.66) return 'paper';
+            return 'scissors';
+        }
+
+        function updateButtons(selected) {
+            const buttons = document.querySelectorAll('#choices1 .choice-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('selected');
+                if (btn.getAttribute('onclick').includes(selected)) {
+                    btn.classList.add('selected');
+                }
+            });
+        }
+
+        function revealResult() {
+            if (!player1Choice || !player2Choice || gameRevealed) return;
+
+            gameRevealed = true;
+            document.getElementById('revealBtn').disabled = true;
+
+            // Disable buttons
+            document.querySelectorAll('#choices1 .choice-btn').forEach(btn => btn.disabled = true);
+
+            const display1 = document.getElementById('display1');
+            const display2 = document.getElementById('display2');
+
+            display1.innerHTML = emojis[player1Choice];
+            display1.classList.add('revealed');
+
+            display2.innerHTML = emojis[player2Choice];
+            display2.classList.add('revealed');
+
+            // Remove AI thinking
+            document.getElementById('aiChoice').classList.remove('ai-thinking');
+
+            const result = getWinner(player1Choice, player2Choice);
+            const resultText = document.getElementById('result');
+
+            setTimeout(() => {
+                if (result === 'draw') {
+                    resultText.textContent = '🤝 تعادل!';
+                    resultText.className = 'result-text draw';
+                    display1.style.borderColor = '#feca57';
+                    display2.style.borderColor = '#feca57';
+                } else if (result === 'player1') {
+                    if (gameMode === 'ai') {
+                        resultText.textContent = '🏆 أنت فزت!';
+                    } else {
+                        resultText.textContent = playerNumber === 1 ? '🏆 أنت فزت!' : '🏆 اللاعب 1 فاز!';
+                    }
+                    resultText.className = 'result-text win';
+                    display1.classList.add('winner');
+                    display2.classList.add('loser');
+                    player1Score++;
+                    createConfetti();
+                } else {
+                    if (gameMode === 'ai') {
+                        resultText.textContent = '🤖 الكمبيوتر فاز!';
+                    } else {
+                        resultText.textContent = playerNumber === 2 ? '🏆 أنت فزت!' : '🏆 اللاعب 2 فاز!';
+                    }
+                    resultText.className = 'result-text win';
+                    display2.classList.add('winner');
+                    display1.classList.add('loser');
+                    player2Score++;
+                    createConfetti();
+                }
+
+                document.getElementById('scoreValue1').textContent = player1Score;
+                document.getElementById('scoreValue2').textContent = player2Score;
+                document.getElementById('status').innerHTML = 
+                    `<span style="color: #feca57;">🎮 ${names[player1Choice]} vs ${names[player2Choice]} - اضغط "جولة جديدة"</span>`;
+            }, 600);
+        }
+
+        function getWinner(p1, p2) {
+            if (p1 === p2) return 'draw';
+            if (
+                (p1 === 'rock' && p2 === 'scissors') ||
+                (p1 === 'paper' && p2 === 'rock') ||
+                (p1 === 'scissors' && p2 === 'paper')
+            ) {
+                return 'player1';
+            }
+            return 'player2';
+        }
+
+        function resetRound() {
+            player1Choice = null;
+            player2Choice = null;
+            gameRevealed = false;
+            round++;
+
+            // Reset room choices
+            if (gameMode === 'multi' && currentCode && rooms[currentCode]) {
+                rooms[currentCode].p1Choice = null;
+                rooms[currentCode].p2Choice = null;
+            }
+
+            document.getElementById('round').textContent = round;
+            document.getElementById('result').textContent = '';
+            document.getElementById('result').className = 'result-text';
+            document.getElementById('revealBtn').disabled = true;
+
+            if (gameMode === 'ai') {
+                document.getElementById('status').textContent = 'اختر حجرتك أو ورقتك أو مقصك!';
+                document.getElementById('aiChoice').textContent = '🤖';
+            } else {
+                document.getElementById('status').textContent = 'اختر خيارك بسرية!';
+                document.getElementById('aiChoice').textContent = '❓';
+            }
+
+            const display1 = document.getElementById('display1');
+            const display2 = document.getElementById('display2');
+            display1.innerHTML = '<span class="hidden-choice">❓</span>';
+            display2.innerHTML = '<span class="hidden-choice" id="aiChoice">' + (gameMode === 'ai' ? '🤖' : '❓') + '</span>';
+            display1.className = 'choice-display';
+            display2.className = 'choice-display';
+            display1.style.borderColor = '';
+            display2.style.borderColor = '';
+
+            document.querySelectorAll('#choices1 .choice-btn').forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('selected');
+            });
+        }
+
+        function resetAll() {
+            player1Score = 0;
+            player2Score = 0;
+            round = 1;
+            player1Choice = null;
+            player2Choice = null;
+            gameRevealed = false;
+            currentCode = null;
+            isHost = false;
+            playerNumber = 1;
+
+            // Clean up room
+            if (currentCode && rooms[currentCode]) {
+                delete rooms[currentCode];
+            }
+
+            document.getElementById('scoreValue1').textContent = '0';
+            document.getElementById('scoreValue2').textContent = '0';
+            document.getElementById('round').textContent = '1';
+
+            resetRound();
+        }
+
+        // ===== EFFECTS =====
+        function createConfetti() {
+            const container = document.getElementById('confetti');
+            const colors = ['#e94560', '#4ecdc4', '#feca57', '#ff6b6b', '#48dbfb', '#1dd1a1'];
+
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                confetti.style.width = (Math.random() * 10 + 5) + 'px';
+                confetti.style.height = (Math.random() * 10 + 5) + 'px';
+                container.appendChild(confetti);
+
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Initialize
+        createParticles();
+        showScreen('menuScreen');
+    </script>
+</body>
+</html>
